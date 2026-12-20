@@ -5,6 +5,7 @@
   "main": "src/index.js",
   "type": "module",
   "scripts": {
+    "test": "node --test",
     "dev": "bash -c 'source .env && wrangler dev --local --var OPENAI_API_KEY:$OPENAI_API_KEY --var CLAUDE_API_KEY:$CLAUDE_API_KEY'",
     "dev:simple": "wrangler dev --local --var OPENAI_API_KEY:MOCK_KEY_FOR_TESTING --var CLAUDE_API_KEY:MOCK_KEY_FOR_TESTING",
     "deploy": "wrangler deploy",
