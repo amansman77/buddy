@@ -225,35 +225,16 @@ export const handleChatRequest = async (request, env) => {
 /**
  * DAUM 서비스별 채팅 API 핸들러
  */
-export const handleDandaniChat = async (request, env) => {
-  // 단단이 전용 채팅 처리
+async function handleServiceChat(request, env, service) {
   const body = await request.json();
-  body.service = 'dandani';
+  body.service = service;
   return handleChatRequest(new Request(request.url, {
     method: 'POST',
     headers: request.headers,
     body: JSON.stringify(body),
   }), env);
-};
+}
 
-export const handleTimefoldChat = async (request, env) => {
-  // 시간의 봉투 전용 채팅 처리
-  const body = await request.json();
-  body.service = 'timefold';
-  return handleChatRequest(new Request(request.url, {
-    method: 'POST',
-    headers: request.headers,
-    body: JSON.stringify(body),
-  }), env);
-};
-
-export const handleTteutChat = async (request, env) => {
-  // 뜨읏 전용 채팅 처리
-  const body = await request.json();
-  body.service = 'tteut';
-  return handleChatRequest(new Request(request.url, {
-    method: 'POST',
-    headers: request.headers,
-    body: JSON.stringify(body),
-  }), env);
-};
+export const handleDandaniChat = (request, env) => handleServiceChat(request, env, 'dandani');
+export const handleTimefoldChat = (request, env) => handleServiceChat(request, env, 'timefold');
+export const handleTteutChat = (request, env) => handleServiceChat(request, env, 'tteut');
