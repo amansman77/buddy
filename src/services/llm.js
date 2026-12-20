@@ -29,14 +29,14 @@ export class LLMService {
 
     try {
       switch (this.provider) {
-        case 'openai':
-          return await this.generateOpenAIResponse(userMessage, conversationHistory, systemPrompt, options);
-        case 'claude':
-          return await this.generateClaudeResponse(userMessage, conversationHistory, systemPrompt, options);
-        case 'nvidia':
-          return await this.generateNvidiaResponse(userMessage, conversationHistory, systemPrompt, options);
-        default:
-          throw new Error(`Unsupported LLM provider: ${this.provider}`);
+      case 'openai':
+        return await this.generateOpenAIResponse(userMessage, conversationHistory, systemPrompt, options);
+      case 'claude':
+        return await this.generateClaudeResponse(userMessage, conversationHistory, systemPrompt, options);
+      case 'nvidia':
+        return await this.generateNvidiaResponse(userMessage, conversationHistory, systemPrompt, options);
+      default:
+        throw new Error(`Unsupported LLM provider: ${this.provider}`);
       }
     } catch (error) {
       console.error(`${this.provider} API error:`, error);
@@ -272,4 +272,4 @@ export class LLMService {
       total_tokens: 0,
     };
   }
-} 
+}

@@ -40,4 +40,4 @@ export const validateChatRequest = (body) => {
   }
 
   return null; // 유효함
-}; 
+};

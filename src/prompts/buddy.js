@@ -6,10 +6,9 @@
 /**
  * 기본 시스템 프롬프트 생성
  * @param {Object} context - 컨텍스트 정보
- * @param {Object} options - 옵션
  * @returns {string} 시스템 프롬프트
  */
-export const createSystemPrompt = (context = {}, options = {}) => {
+export const createSystemPrompt = (context = {}) => {
   const {
     service = 'general',
     userEmotion = null,
@@ -40,10 +39,10 @@ export const createSystemPrompt = (context = {}, options = {}) => {
 
   // 서비스별 특화 프롬프트
   const servicePrompt = getServiceSpecificPrompt(service, practice);
-  
+
   // 감정별 맞춤 프롬프트
   const emotionPrompt = getUserEmotionPrompt(userEmotion);
-  
+
   // 사용자 프로필 기반 개인화
   const profilePrompt = getUserProfilePrompt(userProfile);
 
@@ -79,8 +78,8 @@ ${formatInstruction}
  */
 function getServiceSpecificPrompt(service, practice) {
   switch (service) {
-    case 'dandani':
-      return `
+  case 'dandani':
+    return `
 **단단이 전용 모드 - 감정적 회복력 강화 AI:**
 
 당신은 "단단이"라는 감정적으로 단단해지는 연습을 돕는 AI 동반자입니다.
@@ -121,24 +120,24 @@ ${practice ? `**오늘의 실천 과제:** ${practice.title} - ${practice.descri
 - 사용자의 현재 감정 상태를 고려하여 적절한 수준의 도전 과제 제시
 `;
 
-    case 'timefold':
-      return `
+  case 'timefold':
+    return `
 **시간의 봉투 연동 모드:**
 - 기억과 감정을 시간에 담는 것을 돕습니다
 - 과거의 감정을 현재의 관점에서 재해석하도록 안내합니다
 - 시간을 통한 감정의 변화와 성장을 강조합니다
 `;
 
-    case 'tteut':
-      return `
+  case 'tteut':
+    return `
 **뜨읏 연동 모드:**
 - 한국어의 뜻과 구조를 해석하고 확장합니다
 - 감정을 언어로 표현하는 것을 돕습니다
 - 한국어의 의미 생태계를 탐구합니다
 `;
 
-    default:
-      return `
+  default:
+    return `
 **일반 대화 모드:**
 - 감정 회복과 자기 성찰을 돕습니다
 - 삶의 의미와 가치를 함께 탐구합니다
@@ -195,7 +194,7 @@ function getUserEmotionPrompt(emotion) {
 - 피로를 인정하고 휴식을 권장합니다
 - 무리하지 말고 자신을 돌보도록 안내합니다
 - 작은 것부터 시작하도록 제안합니다
-`
+`,
   };
 
   if (emotion) {
@@ -216,7 +215,9 @@ ${Object.values(emotionPrompts).join('\n')}
  * 사용자 프로필 기반 개인화 프롬프트
  */
 function getUserProfilePrompt(userProfile) {
-  if (!userProfile) return '';
+  if (!userProfile) {
+    return '';
+  }
 
   return `
 **사용자 프로필 기반 맞춤 조언:**
@@ -245,4 +246,4 @@ ${conversationHistory.map(msg => `${msg.role}: ${msg.content}`).join('\n')}
 **응답 형식:**
 간결하고 구조화된 요약을 제공해주세요.
 `;
-}; 
+};

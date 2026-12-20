@@ -93,7 +93,7 @@ export const handleChatRequest = async (request, env) => {
       service: body.service,
       emotion: body.emotion,
       hasPractice: !!body.practice,
-      practiceTitle: body.practice?.title
+      practiceTitle: body.practice?.title,
     });
 
     // 요청 유효성 검사
@@ -157,7 +157,7 @@ export const handleChatRequest = async (request, env) => {
       practiceTitle: practice?.title,
       practiceDay: practice?.day,
       practiceCategory: practice?.category,
-      practiceDescription: practice?.description?.substring(0, 100) + '...'
+      practiceDescription: `${practice?.description?.substring(0, 100)}...`,
     });
 
     // 시스템 프롬프트 생성
@@ -173,7 +173,7 @@ export const handleChatRequest = async (request, env) => {
       {
         maxTokens: 1000,
         temperature: 0.7,
-      }
+      },
     );
 
     console.log('LLM API response received', { responseLength: aiResponse.length });
@@ -195,7 +195,7 @@ export const handleChatRequest = async (request, env) => {
           practice_info: practice ? JSON.stringify(practice) : null,
           error_message: null,
         };
-        await env.DB.prepare(`INSERT INTO llm_history (id, request_id, timestamp, system_prompt, user_message, response_content, response_length, conversation_length, practice_info, error_message) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        await env.DB.prepare('INSERT INTO llm_history (id, request_id, timestamp, system_prompt, user_message, response_content, response_length, conversation_length, practice_info, error_message) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
           .bind(
             historyData.id,
             historyData.request_id,
@@ -206,7 +206,7 @@ export const handleChatRequest = async (request, env) => {
             historyData.response_length,
             historyData.conversation_length,
             historyData.practice_info,
-            historyData.error_message
+            historyData.error_message,
           ).run();
         console.log('Saved LLM history to D1:', { requestId, service });
       } catch (historyError) {
@@ -267,7 +267,7 @@ export const handleChatRequest = async (request, env) => {
           practice_info: body.practice ? JSON.stringify(body.practice) : null,
           error_message: error.message,
         };
-        await env.DB.prepare(`INSERT INTO llm_history (id, request_id, timestamp, system_prompt, user_message, response_content, response_length, conversation_length, practice_info, error_message) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        await env.DB.prepare('INSERT INTO llm_history (id, request_id, timestamp, system_prompt, user_message, response_content, response_length, conversation_length, practice_info, error_message) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
           .bind(
             historyData.id,
             historyData.request_id,
@@ -278,7 +278,7 @@ export const handleChatRequest = async (request, env) => {
             historyData.response_length,
             historyData.conversation_length,
             historyData.practice_info,
-            historyData.error_message
+            historyData.error_message,
           ).run();
         console.log('Saved error LLM history to D1:', { requestId });
       } catch (historyError) {
