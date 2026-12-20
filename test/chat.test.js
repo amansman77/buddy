@@ -19,6 +19,12 @@ function chat(body, env = mock, suffix = '', method = 'POST') {
   }), env);
 }
 
+const offlineDatabase = {
+  prepare() {
+    throw Error('offline');
+  },
+};
+
 function database(rows) {
   return {
     prepare(sql) {
@@ -75,7 +81,7 @@ test('session read, D1 insert, then KV append preserve formats', async () => {
 test('provider failure records an error row and returns 503 even if D1 fails', async () => {
   const rows = [];
   const body = { message: 'hi', practice: { day: 1 } };
-  for (const DB of [database(rows), { prepare() { throw Error('offline'); } }]) {
+  for (const DB of [database(rows), offlineDatabase]) {
     const response = await chat(body, { DB, LLM_PROVIDER: 'claude' });
     assert.equal(response.status, 503);
     assert.deepEqual(await response.json(), { success: false, error: {
@@ -93,7 +99,7 @@ test('invalid session JSON, failed D1 and failed KV writes are nonfatal', async 
   let saved;
   const response = await chat({ message: 'hi', sessionId: 's' }, {
     ...mock,
-    DB: { prepare() { throw Error('offline'); } },
+    DB: offlineDatabase,
     CHAT_HISTORY: {
       get: () => '{',
       put(key, value) {
