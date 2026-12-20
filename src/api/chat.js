@@ -1,3 +1,4 @@
+import { saveLlmHistory } from '../services/llm-history.js';
 import { LLMService } from '../services/llm.js';
 import { createErrorResponse, createSuccessResponse } from '../utils/response.js';
 import { validateChatRequest } from '../utils/validation.js';
@@ -180,38 +181,9 @@ export const handleChatRequest = async (request, env) => {
 
     // LLM 요청-응답 이력 저장 (운영/분석용)
     if (env.DB) {
-      try {
-        const requestId = `req_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
-        const timestamp = new Date().toISOString();
-        const historyData = {
-          id: requestId,
-          request_id: requestId,
-          timestamp,
-          system_prompt: systemPrompt,
-          user_message: message,
-          response_content: aiResponse,
-          response_length: aiResponse.length,
-          conversation_length: conversationHistory.length,
-          practice_info: practice ? JSON.stringify(practice) : null,
-          error_message: null,
-        };
-        await env.DB.prepare('INSERT INTO llm_history (id, request_id, timestamp, system_prompt, user_message, response_content, response_length, conversation_length, practice_info, error_message) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-          .bind(
-            historyData.id,
-            historyData.request_id,
-            historyData.timestamp,
-            historyData.system_prompt,
-            historyData.user_message,
-            historyData.response_content,
-            historyData.response_length,
-            historyData.conversation_length,
-            historyData.practice_info,
-            historyData.error_message,
-          ).run();
-        console.log('Saved LLM history to D1:', { requestId, service });
-      } catch (historyError) {
-        console.warn('Failed to save LLM history to D1:', historyError);
-      }
+      await saveLlmHistory(env.DB, body, {
+        result: { systemPrompt, aiResponse, conversationHistory, service },
+      });
     }
 
     // 대화 기록 업데이트
@@ -252,38 +224,7 @@ export const handleChatRequest = async (request, env) => {
 
     // 에러 발생 시에도 LLM 이력 저장
     if (env.DB && body) {
-      try {
-        const requestId = `req_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
-        const timestamp = new Date().toISOString();
-        const historyData = {
-          id: requestId,
-          request_id: requestId,
-          timestamp,
-          system_prompt: null,
-          user_message: body.message,
-          response_content: null,
-          response_length: 0,
-          conversation_length: 0,
-          practice_info: body.practice ? JSON.stringify(body.practice) : null,
-          error_message: error.message,
-        };
-        await env.DB.prepare('INSERT INTO llm_history (id, request_id, timestamp, system_prompt, user_message, response_content, response_length, conversation_length, practice_info, error_message) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-          .bind(
-            historyData.id,
-            historyData.request_id,
-            historyData.timestamp,
-            historyData.system_prompt,
-            historyData.user_message,
-            historyData.response_content,
-            historyData.response_length,
-            historyData.conversation_length,
-            historyData.practice_info,
-            historyData.error_message,
-          ).run();
-        console.log('Saved error LLM history to D1:', { requestId });
-      } catch (historyError) {
-        console.warn('Failed to save error LLM history to D1:', historyError);
-      }
+      await saveLlmHistory(env.DB, body, { error });
     }
 
     if (error.message.includes('API')) {
