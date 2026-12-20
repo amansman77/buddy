@@ -1,3 +1,4 @@
+import { loadConversation, saveConversation } from '../services/conversation.js';
 import { saveLlmHistory } from '../services/llm-history.js';
 import { LLMService } from '../services/llm.js';
 import { createErrorResponse, createSuccessResponse } from '../utils/response.js';
@@ -123,20 +124,9 @@ export const handleChatRequest = async (request, env) => {
     const llmService = new LLMService(llmProvider, llmConfig);
 
     // 세션 기반 대화 기록 로드
-    let conversationHistory = [];
-    if (sessionId && env.CHAT_HISTORY) {
-      try {
-        const historyKey = `chat:${sessionId}`;
-        const storedHistory = await env.CHAT_HISTORY.get(historyKey);
-        if (storedHistory) {
-          conversationHistory = JSON.parse(storedHistory);
-          console.log('Loaded conversation history', { messagesCount: conversationHistory.length });
-        }
-      } catch (historyError) {
-        console.warn('Failed to load conversation history:', historyError);
-        // 히스토리 로드 실패는 치명적이지 않으므로 계속 진행
-      }
-    }
+    const conversationHistory = sessionId && env.CHAT_HISTORY
+      ? await loadConversation(env.CHAT_HISTORY, sessionId)
+      : [];
 
     // 감정은 프론트엔드가 명시적으로 보낸 값만 사용한다 (예: 감정 칩 클릭).
     // 별도로 안 보내면 굳이 감정 분석용 LLM 호출을 추가로 하지 않고, system prompt에서
@@ -195,14 +185,7 @@ export const handleChatRequest = async (request, env) => {
 
     // 세션 기반 대화 기록 저장
     if (sessionId && env.CHAT_HISTORY) {
-      try {
-        const historyKey = `chat:${sessionId}`;
-        await env.CHAT_HISTORY.put(historyKey, JSON.stringify(updatedHistory));
-        console.log('Saved conversation history', { messagesCount: updatedHistory.length });
-      } catch (historyError) {
-        console.warn('Failed to save conversation history:', historyError);
-        // 히스토리 저장 실패는 치명적이지 않으므로 계속 진행
-      }
+      await saveConversation(env.CHAT_HISTORY, sessionId, updatedHistory);
     }
 
     // 응답 생성
