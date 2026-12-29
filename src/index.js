@@ -81,6 +81,28 @@ const getIndexHtml = () => {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>벗 (Buddy) - 감정 회복 AI 말벗</title>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "WebSite",
+                "@id": "https://buddy.yetimates.com/#website",
+                "url": "https://buddy.yetimates.com/",
+                "name": "벗 (Buddy)",
+                "description": "감정 회복과 자기 성찰을 돕는 한국어 중심 AI 말벗 서비스입니다.",
+                "inLanguage": "ko",
+                "publisher": { "@id": "https://buddy.yetimates.com/#publisher" }
+            },
+            {
+                "@type": "Organization",
+                "@id": "https://buddy.yetimates.com/#publisher",
+                "name": "yetimates",
+                "url": "https://buddy.yetimates.com/"
+            }
+        ]
+    }
+    </script>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -197,4 +219,4 @@ const getIndexHtml = () => {
 
 export default {
   fetch: handleRequest,
-}; 
+};
