@@ -2,9 +2,6 @@ name = "buddy"
 main = "src/index.js"
 compatibility_date = "2024-09-09"
 
-[experimental_assets]
-directory = "./public"
-
 # 사용할 LLM provider를 명시적으로 고정한다 (openai | nvidia | claude).
 # 자동 폴백은 하지 않으므로, provider를 바꾸려면 이 값을 바꾸고 재배포한다.
 [vars]

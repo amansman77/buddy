@@ -1,3 +1,4 @@
+import { AGENT_GUIDE } from './agent-guide.js';
 import { handleChatRequest, handleDandaniChat, handleTimefoldChat, handleTteutChat } from './api/chat.js';
 import { getCorsHeaders } from './utils/cors.js';
 import { createErrorResponse } from './utils/response.js';
@@ -50,6 +51,15 @@ const handleRequest = async (request, env, ctx) => {
             ...getCorsHeaders(origin),
           },
         });
+
+      case '/llms.txt':
+
+        return new Response(AGENT_GUIDE, {
+
+          headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' },
+
+        });
+
 
       case '/':
       case '/index.html':

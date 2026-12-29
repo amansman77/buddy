@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import worker from '../src/index.js';
 
@@ -29,8 +28,11 @@ for (const path of ['/', '/index.html']) {
   });
 }
 
-test('the static llms.txt has a title, summary, and working same-site links', async () => {
-  const guide = await readFile(new URL('../public/llms.txt', import.meta.url), 'utf8');
+test('/llms.txt is plain text with a title, summary, and working same-site links', async () => {
+  const served = await worker.fetch(new Request(new URL('/llms.txt', site)));
+  assert.equal(served.status, 200);
+  assert.match(served.headers.get('content-type'), /^text\/plain; charset=utf-8/);
+  const guide = await served.text();
   assert.match(guide, /^# \S/);
   assert.match(guide, /^> \S/m);
 
